@@ -102,7 +102,7 @@ namespace KeePassNatMsg.NativeMessaging
                     "tasklist /FI \"IMAGENAME eq KeePass.exe\" 2>NUL | find /I /N \"KeePass.exe\">NUL",
                     "if \"%ERRORLEVEL%\"==\"1\" (",
                     string.Format("    start \"\" \"{0}\"", keepassExe),
-                    "    timeout /t 3 /nobreak >NUL",
+                    "    powershell -NoProfile -Command \"$p = 'keepassxc\\' + $env:USERNAME + '\\'; for($i=0; $i -lt 30; $i++){ if([System.IO.Directory]::GetFiles('\\\\.\\pipe\\') | Where-Object { $_ -like ('*\\' + $p + '*') }){ break }; Start-Sleep -Milliseconds 500 }\"",
                     ")",
                     string.Format("\"%~dp0{0}\" %*", ProxyExecutable)
                 });
