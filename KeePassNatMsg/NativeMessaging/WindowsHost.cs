@@ -82,7 +82,7 @@ namespace KeePassNatMsg.NativeMessaging
             return statuses;
         }
 
-                private void CreateRegKeyAndFile(Browsers b, Microsoft.Win32.RegistryKey key)
+        private void CreateRegKeyAndFile(Browsers b, Microsoft.Win32.RegistryKey key)
         {
             try
             {
@@ -92,29 +92,12 @@ namespace KeePassNatMsg.NativeMessaging
                 {
                     Directory.CreateDirectory(ProxyPath);
                 }
-
-                var wrapperName = "start-keepass-proxy.cmd";
-                var wrapperPath = Path.Combine(ProxyPath, wrapperName);
-                var keepassExe = Application.ExecutablePath;
-                var script = string.Join(Environment.NewLine, new[]
-                {
-                    "@echo off",
-                    "tasklist /FI \"IMAGENAME eq KeePass.exe\" 2>NUL | find /I /N \"KeePass.exe\">NUL",
-                    "if \"%ERRORLEVEL%\"==\"1\" (",
-                    string.Format("    start \"\" \"{0}\"", keepassExe),
-                    "    powershell -NoProfile -Command \"$p = 'keepassxc\\' + $env:USERNAME + '\\'; for($i=0; $i -lt 30; $i++){ if([System.IO.Directory]::GetFiles('\\\\.\\pipe\\') | Where-Object { $_ -like ('*\\' + $p + '*') }){ break }; Start-Sleep -Milliseconds 500 }\"",
-                    ")",
-                    string.Format("\"%~dp0{0}\" %*", ProxyExecutable)
-                });
-                File.WriteAllText(wrapperPath, script, System.Text.Encoding.ASCII);
-
-                File.WriteAllText(jsonFile, string.Format(GetJsonData(b), wrapperName), _utf8);
+                File.WriteAllText(jsonFile, string.Format(GetJsonData(b), ProxyExecutable), _utf8);
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ParentForm, "An error occurred attempting to install the native messaging host for KeePassNatMsg: " + ex.ToString(), "Install Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
-
     }
 }

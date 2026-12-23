@@ -68,6 +68,11 @@ namespace KeePassNatMsg.Protocol
                     _host.MainWindow.Invoke(new System.Action(() => _host.MainWindow.OpenDatabase(_host.MainWindow.DocumentManager.ActiveDocument.LockedIoc, null, false)));
                 }
 
+                while (!_host.Database.IsOpen && KeePass.UI.GlobalWindowManager.WindowCount > 0)
+                {
+                    System.Threading.Thread.Sleep(250);
+                }
+
                 return _host.Database.IsOpen;
             }
         }
